@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЗИС ИС АРМІЯ+ · інтерактивний козак</title>
+<meta name="description" content="Тиць на шаблю — шабля рубає. Тиць на голову — голова кричить АААААА!!!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ЗИС ИС АРМІЯ+ · інтерактивний козак">
+<meta property="og:description" content="Тиць на шаблю — шабля рубає. Тиць на голову — голова кричить АААААА!!!">
+<meta property="og:image" content="https://anatoliibalakiriev.github.io/cossaks/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://anatoliibalakiriev.github.io/cossaks/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120d08">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/bg.webp">
+<link rel="preload" as="image" href="assets/saber.webp">
+<style>
+  :root { --gold: #f2c04a; --gold2: #b8862b; --ink: #120d08; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 50% 30%, #3a2a17 0%, var(--ink) 70%); color: #f4e6c8;
+    font-family: Rubik, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100dvh; }
+
+  header { width: min(100vw, 1248px); padding: 10px 14px 6px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .hint { font-weight: 800; letter-spacing: .02em; font-size: clamp(13px, 2.2vw, 18px); }
+  .hint b { color: var(--gold); }
+  .sound { font-size: clamp(11px, 1.7vw, 14px); opacity: .7; }
+  .hud { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: rgba(0,0,0,.45); border: 1px solid rgba(242,192,74,.35); border-radius: 999px; padding: 4px 10px; font-size: clamp(11px, 1.7vw, 14px); white-space: nowrap; }
+  .chip b { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  .stage { position: relative; width: min(100vw, calc((100dvh - 96px) * 1.5018)); aspect-ratio: 1248 / 831; overflow: hidden;
+    border-radius: 6px; box-shadow: 0 20px 80px rgba(0,0,0,.7); background: #000; }
+  .inner { position: absolute; inset: -1.5%; transform-origin: 66% 45%; }
+  .inner > img, .inner > video, .inner > svg, .fx { position: absolute; display: block; }
+  #bg, #scream, svg.over, .fx { inset: 0; width: 100%; height: 100%; }
+  #bg { transition: transform .18s ease-out; transform-origin: 66% 40%; }
+  #saber { left: 7.051%; top: 13.598%; width: 35.897%; height: 69.434%; transform-origin: 85.27% 87%; will-change: transform; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+  #scream { object-fit: cover; opacity: 0; transition: opacity .15s ease-out; pointer-events: none; }
+  .screaming #scream { opacity: 1; }
+  .screaming #bg { transform: scale(1.12); }
+  svg.over { overflow: visible; }
+  .hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
+  .fx { pointer-events: none; overflow: hidden; }
+
+  .shake { animation: shake .35s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake { 10%,90% { transform: translate(-3px,1px) } 20%,80% { transform: translate(6px,-2px) } 30%,50%,70% { transform: translate(-10px,3px) rotate(-.6deg) } 40%,60% { transform: translate(10px,-3px) rotate(.6deg) } }
+  .screaming .inner { animation: rumble .09s linear infinite; }
+  @keyframes rumble { 0% { transform: translate(0,0) } 25% { transform: translate(calc(var(--amp,3px) * -1), 1px) } 50% { transform: translate(1px, var(--amp,3px)) } 75% { transform: translate(var(--amp,3px), -1px) } }
+
+  .word { position: absolute; font-weight: 900; color: #fff4d6; -webkit-text-stroke: 3px #3b1d05; paint-order: stroke fill;
+    text-shadow: 0 0 18px rgba(255,190,60,.8), 4px 6px 0 #7a1d0c; transform: translate(-50%,-50%); white-space: nowrap;
+    font-size: clamp(28px, 7vw, 92px); letter-spacing: .02em; }
+  .letter { position: absolute; font-weight: 900; color: #fff; -webkit-text-stroke: 2px #5a1a08; paint-order: stroke fill;
+    text-shadow: 0 0 12px rgba(255,120,40,.9); transform: translate(-50%,-50%); }
+  .bigA { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); font-weight: 900; white-space: nowrap;
+    font-size: clamp(26px, 6.5vw, 86px); color: #fff; -webkit-text-stroke: 3px #6b1406; paint-order: stroke fill;
+    text-shadow: 0 0 24px rgba(255,80,30,.9), 0 6px 0 #3b0a02; opacity: 0; transition: opacity .15s; }
+  .screaming .bigA { opacity: 1; }
+  .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff3b0; box-shadow: 0 0 8px 2px #ffb640; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; mix-blend-mode: overlay; }
+
+  .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, calc(-100% - 40px)); background: linear-gradient(180deg,#2a1d0e,#1a1209);
+    border: 1px solid var(--gold2); color: #ffe9b0; padding: 10px 16px; border-radius: 12px; font-weight: 800; z-index: 9;
+    box-shadow: 0 10px 30px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.2,1.4,.4,1); max-width: 92vw; text-align: center; font-size: clamp(13px, 2vw, 16px); }
+  .toast.show { transform: translate(-50%, 0); }
+  footer { padding: 6px 12px 10px; font-size: clamp(10px, 1.5vw, 12px); opacity: .55; text-align: center; }
+  @media (max-aspect-ratio: 4/5) { .stage { width: 125vw; transform: translateX(5vw); border-radius: 0; } header, footer { width: 100vw; } }
+  @media (prefers-reduced-motion: reduce) { .screaming .inner { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="hint">👆 Тиць на <b>шаблю</b> · 👆 тиць на <b>голову</b></div>
+    <div class="sound">🔊 Звук обов'язковий. Сусіди — ні.</div>
+  </div>
+  <div class="hud">
+    <span class="chip">⚔️ Помахів: <b id="cSlash">0</b></span>
+    <span class="chip">📢 Децибел: <b id="cDb">0</b></span>
+    <span class="chip">🏅 <b id="cAch">0</b>/10</span>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="inner" id="inner">
+    <img id="bg" src="assets/bg.webp" alt="Козак кричить на полі бою, напис «ЗИС ИС АРМІЯ+»" draggable="false">
+    <img id="saber" src="assets/saber.webp" alt="" draggable="false">
+    <video id="scream" src="assets/scream.mp4" preload="auto" playsinline webkit-playsinline></video>
+    <svg class="over" viewBox="0 0 1248 831" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="trailG" gradientUnits="userSpaceOnUse" x1="470" y1="0" x2="-100" y2="900">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".45" stop-color="#fff" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffd27a" stop-opacity=".2"/>
+        </linearGradient>
+      </defs>
+      <g id="trail" opacity="0">
+        <path id="trailWide" d="" fill="none" stroke="url(#trailG)" stroke-width="150" stroke-linecap="round" opacity=".35"/>
+        <path id="trailLine" d="" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <!-- hotspots (image pixel coords) -->
+      <polygon id="hitSaber" class="hit" stroke-width="40" stroke-linejoin="round"
+        points="92,116 91,136 97,171 110,205 126,243 148,278 172,314 200,350 229,386 258,421 287,457 320,493 351,529 378,557 380,625 400,630 421,635 470,660 500,686 528,684 532,605 525,575 488,538 428,550 405,529 376,493 348,457 314,421 283,386 253,350 226,314 199,278 176,243 150,205 130,171 114,136 95,116"/>
+      <ellipse id="hitHead" class="hit" cx="828" cy="285" rx="155" ry="225"/>
+      <polygon id="hitBraid" class="hit" points="672,95 708,95 712,250 700,400 672,402 664,250"/>
+      <rect id="hitPlus" class="hit" x="1088" y="688" width="104" height="100" rx="10"/>
+    </svg>
+  </div>
+  <div class="fx" id="fx"><div class="bigA" id="bigA">А</div><div class="flash" id="flash"></div></div>
+</div>
+
+<footer>Під час створення сайту жоден кавун не постраждав. Шабля в комплект «Армія+» не входить.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), inner = $('inner'), saber = $('saber'), video = $('scream'), fx = $('fx'), bigA = $('bigA');
+  const W = 1248, H = 831, PIVOT = [470, 615], R = 624;
+
+  // ---------- audio ----------
+  let ctx;
+  const ac = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
+  let ringBuf;
+  fetch('assets/ring.mp3').then(r => r.arrayBuffer()).then(b => { window.__ringRaw = b; }).catch(() => {});
+  async function ring(rate = 1) {
+    try {
+      const c = ac();
+      if (!ringBuf && window.__ringRaw) ringBuf = await c.decodeAudioData(window.__ringRaw.slice(0));
+      if (!ringBuf) return;
+      const s = c.createBufferSource(); s.buffer = ringBuf; s.playbackRate.value = rate;
+      const g = c.createGain(); g.gain.value = .8; s.connect(g).connect(c.destination); s.start();
+    } catch (e) {}
+  }
+  function whoosh() {
+    const c = ac(), t = c.currentTime, len = .32;
+    const buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(3200, t + .16); bp.frequency.exponentialRampToValueAtTime(600, t + len);
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(bp).connect(g).connect(c.destination); src.start(t);
+  }
+  // fallback scream if the video can't play
+  function synthScream(rate = 1) {
+    const c = ac(), t = c.currentTime, dur = 1.6;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(170 * rate, t); o.frequency.linearRampToValueAtTime(230 * rate, t + .3); o.frequency.linearRampToValueAtTime(150 * rate, t + dur);
+    const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 7; vg.gain.value = 9; vib.connect(vg).connect(o.frequency);
+    const out = c.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.5, t + .08); out.gain.setValueAtTime(.5, t + dur - .3); out.gain.linearRampToValueAtTime(0, t + dur);
+    [[800, 6], [1150, 8], [2900, 10]].forEach(([f, q]) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; o.connect(b).connect(out); });
+    out.connect(c.destination); o.start(t); vib.start(t); o.stop(t + dur); vib.stop(t + dur);
+  }
+
+  // ---------- helpers ----------
+  const pct = (x, y) => [x / W * 100 + '%', y / H * 100 + '%'];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function shake() { inner.classList.remove('shake'); void inner.offsetWidth; inner.classList.add('shake'); }
+  function flash(o = .55) { $('flash').animate([{ opacity: o }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }); }
+  function word(text, x, y, rot = rand(-14, 14)) {
+    const el = document.createElement('div'); el.className = 'word'; el.textContent = text;
+    [el.style.left, el.style.top] = pct(x, y); fx.appendChild(el);
+    el.animate([
+      { transform: `translate(-50%,-50%) scale(.2) rotate(${rot}deg)`, opacity: 0 },
+      { transform: `translate(-50%,-50%) scale(1.15) rotate(${rot}deg)`, opacity: 1, offset: .18 },
+      { transform: `translate(-50%,-50%) scale(1) rotate(${rot}deg)`, opacity: 1, offset: .7 },
+      { transform: `translate(-50%,-70%) scale(1.05) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 900, easing: 'ease-out' }).onfinish = () => el.remove();
+  }
+  function sparks(x, y, n = 18) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('div'); s.className = 'spark'; [s.style.left, s.style.top] = pct(x, y); fx.appendChild(s);
+      const a = rand(0, Math.PI * 2), d = rand(30, 140);
+      s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 40}px) scale(.2)`, opacity: 0 }],
+        { duration: rand(350, 700), easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => s.remove();
+    }
+  }
+
+  // ---------- toast & achievements ----------
+  let toastTimer;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+  const got = new Set();
+  function ach(key, msg) { if (got.has(key)) return; got.add(key); $('cAch').textContent = got.size; toast('🏅 ' + msg); }
+
+  // ---------- SABER ----------
+  const arc = (r, a1, a2) => {
+    const p = (a) => [PIVOT[0] + r * Math.cos(a * Math.PI / 180), PIVOT[1] + r * Math.sin(a * Math.PI / 180)];
+    const [x1, y1] = p(a1), [x2, y2] = p(a2);
+    return `M${x1},${y1} A${r},${r} 0 0 0 ${x2},${y2}`;
+  };
+  const TIP0 = Math.atan2(116 - PIVOT[1], 92 - PIVOT[0]) * 180 / Math.PI; // ≈ -127°
+  $('trailWide').setAttribute('d', arc(R * .72, TIP0 + 12, TIP0 - 96));
+  $('trailLine').setAttribute('d', arc(R, TIP0 + 12, TIP0 - 96));
+  const trailLen = $('trailLine').getTotalLength();
+  $('trailLine').style.strokeDasharray = trailLen; $('trailWide').style.strokeDasharray = $('trailWide').getTotalLength();
+
+  let slashes = 0, combo = 0, lastSlash = 0, saberAnim, lastHit = { saber: 0, head: 0 };
+  const WORDS = ['ВЖУХ!', 'ХРЯСЬ!', 'ДЗИНЬ!', 'ЧИК!', 'ШАРАХ!', 'РУБОНУВ!', 'ФІТЬ-ФІТЬ!', 'ТРАХ!'];
+
+  function slash() {
+    const now = performance.now();
+    combo = now - lastSlash < 900 ? combo + 1 : 1; lastSlash = now; lastHit.saber = now;
+    slashes++; $('cSlash').textContent = slashes;
+    if (screaming) stopScream();
+    saberAnim && saberAnim.cancel();
+    const D = 720;
+    saberAnim = saber.animate([
+      { transform: 'rotate(0deg)', filter: 'blur(0)' },
+      { transform: 'rotate(14deg)', filter: 'blur(0)', offset: .24, easing: 'cubic-bezier(.6,0,1,.6)' },
+      { transform: 'rotate(-96deg)', filter: 'blur(2.5px)', offset: .44 },
+      { transform: 'rotate(-84deg)', filter: 'blur(0)', offset: .58 },
+      { transform: 'rotate(-84deg)', offset: .68, easing: 'ease-in-out' },
+      { transform: 'rotate(0deg)', filter: 'blur(0)' }
+    ], { duration: D });
+
+    const t1 = D * .24, t2 = D * .44;
+    setTimeout(() => {
+      try { whoosh(); } catch (e) {}
+      const tr = $('trail');
+      tr.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 420 });
+      ['trailLine', 'trailWide'].forEach(id => { const el = $(id), L = el.getTotalLength(); el.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: t2 - t1, easing: 'ease-in', fill: 'forwards' }); });
+    }, t1);
+    setTimeout(() => {
+      ring(rand(.9, 1.15)); shake(); flash(.35);
+      word(combo >= 3 ? `КОМБО ×${combo}!` : pick(WORDS), rand(170, 330), rand(330, 520));
+      sparks(rand(60, 200), rand(560, 760));
+    }, t2);
+
+    if (slashes === 1) ach('s1', 'Перший помах. Повітря порубано.');
+    if (slashes === 10) ach('s10', 'Майстер спорту з рубання повітря');
+    if (slashes === 30) ach('s30', 'Шабля просить відпустку за власний рахунок');
+    if (combo === 5) ach('combo', 'Комбо ×5 — режим «Сокира бабці Галі»');
+    checkBoth();
+  }
+
+  // ---------- HEAD ----------
+  let screaming = false, rate = 1, screams = 0, letterTimer, db = 0, dbTimer;
+  const MOUTH = [815, 400];
+  function letters() {
+    const n = Math.round(2 + rate * 2);
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div'); el.className = 'letter'; el.textContent = Math.random() < .85 ? 'А' : pick(['!', 'Ааа', 'А!']);
+      [el.style.left, el.style.top] = pct(MOUTH[0] + rand(-20, 20), MOUTH[1] + rand(-10, 10));
+      const size = rand(16, 34) * (0.8 + rate * .3); el.style.fontSize = size + 'px'; fx.appendChild(el);
+      const a = rand(-Math.PI, 0.25) + (Math.random() < .5 ? 0 : Math.PI * .1), d = rand(160, 520) * (stage.clientWidth / 1000);
+      const rot = rand(-60, 60);
+      el.animate([
+        { transform: 'translate(-50%,-50%) scale(.3) rotate(0)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(${rand(1.8, 3.6)}) rotate(${rot}deg)`, opacity: 0 }
+      ], { duration: rand(700, 1300), easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => el.remove();
+    }
+  }
+  function setDb(v) { db = v; $('cDb').textContent = Math.round(v); }
+  function startScream() {
+    screaming = true; rate = 1; stage.classList.add('screaming');
+    video.playbackRate = 1; video.currentTime = 0;
+    ['preservesPitch', 'mozPreservesPitch', 'webkitPreservesPitch'].forEach(k => { if (k in video) video[k] = false; });
+    const p = video.play();
+    if (p && p.catch) p.catch(() => { synthScream(rate); setTimeout(stopScream, 1600); });
+    clearInterval(letterTimer); letterTimer = setInterval(letters, 75);
+    let A = 1; bigA.textContent = 'А';
+    clearInterval(dbTimer); dbTimer = setInterval(() => {
+      A = Math.min(A + 1, 14); bigA.textContent = 'А'.repeat(A) + (A > 5 ? '!!!' : '');
+      setDb(Math.min(194, db + rand(3, 9) * rate));
+      stage.style.setProperty('--amp', (2 + rate * 3).toFixed(1) + 'px');
+    }, 90);
+  }
+  function stopScream() {
+    screaming = false; stage.classList.remove('screaming'); video.pause();
+    clearInterval(letterTimer); clearInterval(dbTimer);
+    const fall = setInterval(() => { setDb(Math.max(0, db - 6)); if (db <= 0 || screaming) clearInterval(fall); }, 40);
+  }
+  video.addEventListener('ended', stopScream);
+
+  function scream() {
+    lastHit.head = performance.now(); screams++;
+    if (!screaming) startScream();
+    else {
+      rate = Math.min(+(rate + .2).toFixed(2), 2.2);
+      video.playbackRate = rate;
+      if (video.currentTime > 2.6) video.currentTime = 1.2; // keep him going
+      flash(.25);
+      if (rate >= 1.8) ach('chip', 'Режим «Козак-бурундук» розблоковано');
+    }
+    shake(); letters();
+    if (screams === 1) ach('h1', 'Голосова розвідка: противник оглух');
+    if (screams === 8) ach('h8', 'Сусіди викликали поліцію');
+    checkBoth();
+  }
+
+  function checkBoth() { if (Math.abs(lastHit.saber - lastHit.head) < 1200 && lastHit.saber && lastHit.head) ach('both', 'Мультитаскінг рівня Гетьман: рубає і кричить'); }
+
+  // ---------- extras ----------
+  let braid = 0;
+  function tugBraid() {
+    braid++; shake();
+    word(pick(['ОЙ!', 'АЙ!', 'НЕ ЧІПАЙ!']), 690, 230);
+    toast(pick(['Оселедець — це не кнопка!', 'Руки геть від чуба!', 'Ще раз смикнеш — зарубаю 😤']));
+    if (braid === 3) ach('braid', 'Смикнув козака за оселедця. Сміливо.');
+  }
+  function plus() {
+    sparks(1140, 738, 26); flash(.3);
+    toast(pick(['Армія+ Преміум: +100 до бойового духу, −100 до тиші', 'Підписку на шаблю продовжено до Перемоги', 'Електронна черга на рубку: ви перший']));
+    ach('plus', 'Знайшов секретний плюс');
+  }
+
+  const on = (id, fn) => $(id).addEventListener('click', (e) => { e.preventDefault(); try { ac().resume(); } catch (_) {} fn(e); });
+  on('hitSaber', slash); on('hitHead', scream); on('hitBraid', tugBraid); on('hitPlus', plus);
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.key === 'ArrowDown') slash(); if (e.key === 'a' || e.key === 'ф' || e.key === 'Enter') scream(); });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+</script>
+</body>
+</html>
